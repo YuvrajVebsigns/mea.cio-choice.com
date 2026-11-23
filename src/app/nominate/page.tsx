@@ -834,8 +834,8 @@ export default function NominatePage() {
 
             <div className="nominate-card-body">
               <p className="nominate-sub">
-                You can nominate up to 10 Influential CIOs by clicking on the &quot;Add ICT
-                Vendor&quot; button.
+                You can nominate up to 10 ICT vendors by clicking on the &quot;Add ICT Vendor&quot;
+                button.
               </p>
 
               <form id="nominate-form" onSubmit={handleSubmit} className="nominate-form" noValidate>
