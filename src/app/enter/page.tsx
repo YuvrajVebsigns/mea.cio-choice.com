@@ -185,9 +185,9 @@ export default function EnterPage() {
               If you have any questions about the entry form or the process, please contact us on:
             </p>
 
-            <p>
+            {/* <p>
               <strong>Phone:</strong> +971 56 113 6505
-            </p>
+            </p> */}
 
             <p>
               <strong>Email:</strong>{' '}

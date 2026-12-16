@@ -25,6 +25,10 @@ function getBlogImage(blog: WebsiteBlogItem) {
   );
 }
 
+function getBlogDescription(blog: WebsiteBlogItem) {
+  return blog.excerpt || blog.seo?.metaDescription || '';
+}
+
 export default function BlogsSection() {
   const [blogs, setBlogs] = useState<WebsiteBlogItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -223,7 +227,7 @@ export default function BlogsSection() {
           </h2> */}
         </div>
 
-        <div className="blogs-grid">
+        <div className="blogs-grid home-blog-grid">
           {!isLoading && blogs.length === 0 ? (
             <div className="blog-card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
               <p>No blogs found right now.</p>
@@ -251,7 +255,10 @@ export default function BlogsSection() {
                     <span className="blog-category">{getBlogCategory(blog)}</span>
                   </div> */}
 
-                  <h4 className="blog-heading blog-heading-fixed">{blog.title}</h4>
+                  <h4 className="blog-heading blog-heading-fixed">
+                    <Link href={`/blog/${blog.slug}`}>{blog.title}</Link>
+                  </h4>
+                  <p className="blog-description">{getBlogDescription(blog)}</p>
 
                   <div className="blogpage-footer">
                     <Link href={`/blog/${blog.slug}`} className="blog-readmore">

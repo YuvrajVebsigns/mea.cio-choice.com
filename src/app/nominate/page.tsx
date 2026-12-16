@@ -125,6 +125,8 @@ export default function NominatePage() {
    * =========================================================
    */
   const [nominationActive, setNominationActive] = useState<boolean | null>(null);
+  const [nominationStatusError, setNominationStatusError] = useState<string | null>(null);
+  const [statusRetryCount, setStatusRetryCount] = useState(0);
 
   const maxCios = 10;
 
@@ -137,6 +139,8 @@ export default function NominatePage() {
     let isMounted = true;
 
     async function checkNominationStatus() {
+      setNominationStatusError(null);
+
       try {
         const response = await fetchWebsiteNominationStatus();
 
@@ -191,14 +195,14 @@ export default function NominatePage() {
           }
         }
 
-        /*
-         * If the API response cannot be understood,
-         * keep the nomination closed for safety.
-         */
-        setNominationActive(false);
-      } catch {
+        throw new Error('The nomination status response was not recognized.');
+      } catch (error) {
         if (isMounted) {
-          setNominationActive(false);
+          setNominationStatusError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to verify nomination status. Please try again.',
+          );
         }
       }
     }
@@ -208,7 +212,7 @@ export default function NominatePage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [statusRetryCount]);
 
   /*
    * =========================================================
@@ -293,6 +297,7 @@ export default function NominatePage() {
           {
             method: 'GET',
             requireAuth: false,
+            useProxy: true,
             headers: buildWebsiteAuthHeaders(auth),
           },
         );
@@ -630,10 +635,33 @@ export default function NominatePage() {
   if (nominationActive === null) {
     return (
       <main className="nominate-page-container">
-        <section className="nominate-loading-section" role="status" aria-live="polite">
-          <span className="nominate-loading-spinner" aria-hidden="true" />
-          <span className="nominate-loading-label">Loading nomination form...</span>
-        </section>
+        {nominationStatusError ? (
+          <section className="nominate-success-section" role="alert">
+            <h1>Connection issue</h1>
+            <p>We could not check the nomination status. Please retry or reload the page.</p>
+            <div className="nominate-retry-actions">
+              <button
+                type="button"
+                className="nominate-btn nominate-btn-primary"
+                onClick={() => setStatusRetryCount((count) => count + 1)}
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                className="nominate-btn nominate-btn-primary"
+                onClick={() => window.location.reload()}
+              >
+                Reload
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section className="nominate-loading-section" role="status" aria-live="polite">
+            <span className="nominate-loading-spinner" aria-hidden="true" />
+            <span className="nominate-loading-label">Loading nomination form...</span>
+          </section>
+        )}
       </main>
     );
   }

@@ -15,9 +15,36 @@ export interface WebsiteBlogWebsite {
 }
 
 export interface WebsiteBlogAuthor {
-  email: string;
-  fullName: string;
-  id: string;
+  email?: unknown;
+  fullName?: unknown;
+  id?: string;
+  name?: unknown;
+  avatar?: unknown;
+  profileImage?: unknown;
+  company?: unknown;
+  companyName?: unknown;
+  role?: unknown;
+  designation?: unknown;
+  industry?: unknown;
+  linkedin?: unknown;
+  linkedinUrl?: unknown;
+  x?: unknown;
+  twitter?: unknown;
+  twitterUrl?: unknown;
+  github?: unknown;
+  website?: unknown;
+  facebook?: unknown;
+  instagram?: unknown;
+  socialLinks?: {
+    linkedin?: unknown;
+    linkedIn?: unknown;
+    x?: unknown;
+    twitter?: unknown;
+    github?: unknown;
+    website?: unknown;
+    facebook?: unknown;
+    instagram?: unknown;
+  };
 }
 
 export interface WebsiteBlogItem {
@@ -116,6 +143,19 @@ export interface WebsiteBlogCommentsResponse {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+export function normalizeAuthorText(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number') return String(value);
+  if (!isRecord(value)) return '';
+
+  for (const key of ['url', 'href', 'value', 'label', 'name', 'fullName', 'title']) {
+    const text = normalizeAuthorText(value[key]);
+    if (text) return text;
+  }
+
+  return '';
 }
 
 export function normalizeMediaUrl(value: unknown): string {
@@ -629,6 +669,28 @@ export async function fetchWebsiteBlogs(page = 1, limit = 10, search = '') {
   }
 
   return fallback;
+}
+
+export async function fetchRelatedWebsiteBlogs(blog: WebsiteBlogItem) {
+  const author = blog.author;
+  if (!author) return [];
+
+  const authorName = normalizeAuthorText(author.name) || normalizeAuthorText(author.fullName);
+  const response = await fetchWebsiteBlogs(1, 100);
+
+  return (response.data?.data ?? [])
+    .filter((post) => {
+      if (post.id === blog.id || post.slug === blog.slug || !post.author) return false;
+
+      if (author.id && post.author.id) {
+        return post.author.id === author.id;
+      }
+
+      const postAuthorName =
+        normalizeAuthorText(post.author.name) || normalizeAuthorText(post.author.fullName);
+      return Boolean(authorName && postAuthorName === authorName);
+    })
+    .slice(0, 1);
 }
 
 export async function fetchWebsiteBlogBySlug(idOrSlug: string) {

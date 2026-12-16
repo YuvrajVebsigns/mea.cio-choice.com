@@ -541,7 +541,10 @@ function AnimatedBlogCard({ blog, index, variant = 'animate-fade-in' }: Animated
           <span className="blogpage-category">{getBlogCategory(blog)}</span>
         </div> */}
 
-        <h4 className="blogpage-heading blogpage-heading-fixed">{blog.title}</h4>
+        <h4 className="blogpage-heading blogpage-heading-fixed">
+          <Link href={`/blog/${blog.slug}`}>{blog.title}</Link>
+        </h4>
+        <p className="blogpage-description">{getBlogDescription(blog)}</p>
 
         <div className="blogpage-footer">
           <Link href={`/blog/${blog.slug}`} className="blogpage-readmore">
@@ -675,10 +678,10 @@ export default function BlogPage() {
 
   return (
     <>
-      <section className="blog-hero">
+      <section className="blog-hero blog-page-hero">
         <div className="blog-hero-media" ref={heroMediaRef}>
           <Image
-            src="/assets/blogs/blog-1.webp"
+            src="/assets/blogs/new-banner.jpeg"
             alt="Read Blog"
             fill
             priority
@@ -686,10 +689,8 @@ export default function BlogPage() {
           />
         </div>
 
-        <div className="blog-hero-overlay"></div>
-
         <div className="blog-hero-content" ref={heroContentRef}>
-          <h1>Explore Insights</h1>
+          {/* <h1>Explore Insights</h1> */}
 
           <div className="blog-breadcrumb">
             <Link href="/" className="blog-breadcrumb-home">
@@ -745,7 +746,7 @@ export default function BlogPage() {
             <p style={{ marginBottom: '16px', opacity: 0.75 }}>{statusMessage}</p>
           ) : null}
 
-          <div className="blogpage-grid">
+          <div className="blogpage-grid blogpage-reference-grid">
             {!isLoading && !error && filteredCards.length === 0 ? (
               <div className="blogpage-card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
                 <p>No blogs found.</p>

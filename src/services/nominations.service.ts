@@ -138,6 +138,7 @@ export async function fetchWebsiteNominationStatus() {
     return apiFetch<WebsiteNominationStatusResponse>(API_ENDPOINTS.WEBSITE.NOMINATION_STATUS, {
       method: 'GET',
       requireAuth: false,
+      useProxy: true,
       headers: buildWebsiteAuthHeaders(auth),
     });
   }
@@ -179,6 +180,7 @@ async function postNomination(body: SubmitNominationApiBody) {
   return apiFetch<NominationResponse>(API_ENDPOINTS.WEBSITE.NOMINATIONS, {
     method: 'POST',
     requireAuth: false,
+    useProxy: true,
     headers: buildWebsiteAuthHeaders(auth),
     body: JSON.stringify(body),
   });
@@ -199,6 +201,7 @@ export async function fetchWebsiteNominationCategories() {
     }>(API_ENDPOINTS.WEBSITE.NOMINATION_CATEGORIES, {
       method: 'GET',
       requireAuth: false,
+      useProxy: true,
       headers: buildWebsiteAuthHeaders(auth),
     });
   }
@@ -245,6 +248,7 @@ export async function fetchWebsiteNominationSubCategories() {
     }>(API_ENDPOINTS.WEBSITE.NOMINATION_SUB_CATEGORIES, {
       method: 'GET',
       requireAuth: false,
+      useProxy: true,
       headers: buildWebsiteAuthHeaders(auth),
     });
   }
